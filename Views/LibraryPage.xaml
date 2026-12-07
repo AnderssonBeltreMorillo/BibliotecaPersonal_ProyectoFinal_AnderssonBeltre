@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ProyectoFinal_BibliotecaPersonal_AnderssonBeltre.Views.LibraryPage"
+             x:Name="LibraryPageRoot"
+             Title="Mi Biblioteca"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Padding="12" RowSpacing="10">
+
+        <!-- Encabezado y botón agregar -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                <Label Text="📚 Mi Biblioteca" Style="{StaticResource TitleStyle}" FontSize="24"/>
+                <Label Text="{Binding SummaryText}" Style="{StaticResource CaptionStyle}"/>
+            </VerticalStackLayout>
+            <Button Grid.Column="1"
+                    Text="+ Agregar"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    HeightRequest="42"
+                    Padding="14,0"
+                    VerticalOptions="Center"
+                    Command="{Binding AddBookCommand}"/>
+        </Grid>
+
+        <!-- Búsqueda local -->
+        <SearchBar Grid.Row="1"
+                   Placeholder="Buscar por título o autor..."
+                   Text="{Binding SearchText}"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                   TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}"
+                   PlaceholderColor="{AppThemeBinding Light={StaticResource SubtextLight}, Dark={StaticResource SubtextDark}}"/>
+
+        <!-- Filtros por estado y género -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                <Button Grid.Column="0" Text="Todos" Style="{StaticResource SecondaryButtonStyle}" HeightRequest="38" Command="{Binding FilterAllCommand}"/>
+                <Button Grid.Column="1" Text="Leídos" Style="{StaticResource SecondaryButtonStyle}" HeightRequest="38" Command="{Binding FilterReadCommand}"/>
+                <Button Grid.Column="2" Text="Pendientes" Style="{StaticResource SecondaryButtonStyle}" HeightRequest="38" Command="{Binding FilterUnreadCommand}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Label Grid.Column="0" Text="Género:" Style="{StaticResource BodyStyle}" FontAttributes="Bold" VerticalOptions="Center"/>
+                <Picker Grid.Column="1"
+                        Title="Filtrar por género"
+                        ItemsSource="{Binding Genres}"
+                        SelectedItem="{Binding SelectedGenre}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                        TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}"/>
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- Indicador de carga -->
+        <ActivityIndicator Grid.Row="3"
+                           IsRunning="{Binding IsLoading}"
+                           IsVisible="{Binding IsLoading}"
+                           Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"/>
+
+        <!-- Lista de libros -->
+        <CollectionView Grid.Row="4" ItemsSource="{Binding Books}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Style="{StaticResource CardStyle}" Margin="0,5">
+                        <Grid ColumnDefinitions="72,*,Auto" ColumnSpacing="10">
+                            <!-- Portada -->
+                            <Image Grid.Column="0"
+                                   Source="{Binding CoverUrl}"
+                                   Aspect="AspectFill"
+                                   HeightRequest="104"
+                                   WidthRequest="72"
+                                   BackgroundColor="{AppThemeBinding Light=#E8DCC4, Dark=#52422E}"/>
+
+                            <!-- Información -->
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={x:Reference LibraryPageRoot}, Path=BindingContext.ViewDetailsCommand}"
+                                                          CommandParameter="{Binding .}"/>
+                                </VerticalStackLayout.GestureRecognizers>
+
+                                <Label Text="{Binding Title}" Style="{StaticResource SubtitleStyle}" FontSize="16" LineBreakMode="TailTruncation" MaxLines="2"/>
+                                <Label Text="{Binding Author}" Style="{StaticResource BodyStyle}" FontSize="13" LineBreakMode="TailTruncation"/>
+                                <Label Text="{Binding Genre}" Style="{StaticResource CaptionStyle}"/>
+                                <Label Text="{Binding Rating, Converter={StaticResource RatingToStarsConverter}}" FontSize="13" TextColor="#D4A017"/>
+                                <Label Text="{Binding IsRead, Converter={StaticResource BoolToReadConverter}}"
+                                       TextColor="{Binding IsRead, Converter={StaticResource BoolToReadColorConverter}}"
+                                       FontSize="12"
+                                       FontAttributes="Bold"/>
+                            </VerticalStackLayout>
+
+                            <!-- Acciones -->
+                            <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                                <Button Text="✏️"
+                                        BackgroundColor="Transparent"
+                                        WidthRequest="40"
+                                        HeightRequest="36"
+                                        Padding="0"
+                                        Command="{Binding Source={x:Reference LibraryPageRoot}, Path=BindingContext.ViewDetailsCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                <Button Text="✓"
+                                        BackgroundColor="Transparent"
+                                        TextColor="#2E7D32"
+                                        FontAttributes="Bold"
+                                        WidthRequest="40"
+                                        HeightRequest="36"
+                                        Padding="0"
+                                        Command="{Binding Source={x:Reference LibraryPageRoot}, Path=BindingContext.MarkAsReadCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                <Button Text="🗑"
+                                        BackgroundColor="Transparent"
+                                        TextColor="#B71C1C"
+                                        WidthRequest="40"
+                                        HeightRequest="36"
+                                        Padding="0"
+                                        Command="{Binding Source={x:Reference LibraryPageRoot}, Path=BindingContext.DeleteBookCommand}"
+                                        CommandParameter="{Binding .}"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="10" Padding="24">
+                    <Label Text="📖" FontSize="48" HorizontalOptions="Center"/>
+                    <Label Text="No hay libros para mostrar" Style="{StaticResource SubtitleStyle}" HorizontalOptions="Center"/>
+                    <Button Text="Agregar primer libro" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding AddBookCommand}"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>

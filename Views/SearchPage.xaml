@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ProyectoFinal_BibliotecaPersonal_AnderssonBeltre.Views.SearchPage"
+             x:Name="SearchPageRoot"
+             Title="Buscar en Google Books"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="12" RowSpacing="10">
+
+        <Label Grid.Row="0" Text="🔍 Buscar Libros (API)" Style="{StaticResource TitleStyle}" FontSize="24"/>
+
+        <!-- Barra de búsqueda API -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry Grid.Column="0"
+                   Placeholder="Título, autor o ISBN..."
+                   Text="{Binding SearchQuery}"
+                   Style="{StaticResource StandardEntryStyle}"
+                   ReturnCommand="{Binding SearchCommand}"/>
+            <Button Grid.Column="1"
+                    Text="Buscar"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    HeightRequest="44"
+                    Padding="16,0"
+                    Command="{Binding SearchCommand}"/>
+        </Grid>
+
+        <ActivityIndicator Grid.Row="2"
+                           IsRunning="{Binding IsLoading}"
+                           IsVisible="{Binding IsLoading}"
+                           Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"/>
+
+        <!-- Panel de detalle seleccionado -->
+        <ScrollView Grid.Row="3" IsVisible="{Binding HasSelectedDetail}">
+            <Frame Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Image Source="{Binding SelectedDetail.CoverUrl}"
+                           Aspect="AspectFit"
+                           HeightRequest="170"
+                           HorizontalOptions="Center"/>
+                    <Label Text="{Binding SelectedDetail.Title}" Style="{StaticResource SubtitleStyle}" HorizontalOptions="Center"/>
+                    <Label Text="{Binding SelectedDetail.Author}" Style="{StaticResource BodyStyle}" HorizontalOptions="Center"/>
+                    <Label Text="{Binding SelectedCategoriesText}" Style="{StaticResource CaptionStyle}" HorizontalOptions="Center"/>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="{Binding SelectedDetail.PublishedYear, StringFormat='Año: {0}'}" Style="{StaticResource CaptionStyle}" HorizontalOptions="Center"/>
+                        <Label Grid.Column="1" Text="{Binding SelectedDetail.PageCount, StringFormat='Págs: {0}'}" Style="{StaticResource CaptionStyle}" HorizontalOptions="Center"/>
+                        <Label Grid.Column="2" Text="{Binding SelectedDetail.ISBN, StringFormat='ISBN: {0}'}" Style="{StaticResource CaptionStyle}" LineBreakMode="TailTruncation" HorizontalOptions="Center"/>
+                    </Grid>
+
+                    <Button Text="+ Agregar a Mi Biblioteca"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding AddSelectedToLibraryCommand}"/>
+                    <Button Text="Volver a resultados"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding CloseDetailCommand}"/>
+                </VerticalStackLayout>
+            </Frame>
+        </ScrollView>
+
+        <!-- Lista de resultados -->
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Results}"
+                        IsVisible="{Binding HasSelectedDetail, Converter={StaticResource InverseBoolConverter}}"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Style="{StaticResource CardStyle}" Margin="0,5">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={x:Reference SearchPageRoot}, Path=BindingContext.SelectBookCommand}"
+                                                  CommandParameter="{Binding .}"/>
+                        </Frame.GestureRecognizers>
+                        <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="10">
+                            <Image Grid.Column="0"
+                                   Source="{Binding ThumbnailUrl}"
+                                   Aspect="AspectFill"
+                                   HeightRequest="90"
+                                   WidthRequest="64"
+                                   BackgroundColor="{AppThemeBinding Light=#E8DCC4, Dark=#52422E}"/>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                <Label Text="{Binding Title}" Style="{StaticResource SubtitleStyle}" FontSize="15" MaxLines="2" LineBreakMode="TailTruncation"/>
+                                <Label Text="{Binding Author}" Style="{StaticResource BodyStyle}" FontSize="13" MaxLines="1" LineBreakMode="TailTruncation"/>
+                                <Label Text="Toca para ver detalles y guardar" Style="{StaticResource CaptionStyle}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="2" Text="›" FontSize="26" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"/>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8" Padding="24">
+                    <Label Text="🌐" FontSize="44" HorizontalOptions="Center"/>
+                    <Label Text="Busca libros en Google Books" Style="{StaticResource SubtitleStyle}" HorizontalOptions="Center"/>
+                    <Label Text="Ejemplo: Harry Potter, Clean Code o Gabriel García Márquez" Style="{StaticResource CaptionStyle}" HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>

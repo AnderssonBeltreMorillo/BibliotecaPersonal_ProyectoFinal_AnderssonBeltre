@@ -1,14 +1,31 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="ProyectoFinal_BibliotecaPersonal_AnderssonBeltre.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:ProyectoFinal_BibliotecaPersonal_AnderssonBeltre"
-    Title="ProyectoFinal_BibliotecaPersonal_AnderssonBeltre">
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:ProyectoFinal_BibliotecaPersonal_AnderssonBeltre.Views"
+       x:Class="ProyectoFinal_BibliotecaPersonal_AnderssonBeltre.AppShell"
+       Title="Biblioteca Personal"
+       FlyoutBehavior="Flyout"
+       Shell.BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource SurfaceDark}}"
+       Shell.ForegroundColor="White"
+       Shell.TitleColor="White"
+       FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,30" BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource SurfaceDark}}">
+            <Label Text="📚 Biblioteca Personal" FontSize="22" FontAttributes="Bold" TextColor="White"/>
+            <Label Text="Andersson Beltre • 2021-0853" FontSize="13" TextColor="#F5DEB3"/>
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
 
+    <FlyoutItem Title="📚 Mi Biblioteca">
+        <ShellContent Route="library" ContentTemplate="{DataTemplate views:LibraryPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="🔍 Buscar Libros">
+        <ShellContent Route="search" ContentTemplate="{DataTemplate views:SearchPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="📊 Estadísticas">
+        <ShellContent Route="statistics" ContentTemplate="{DataTemplate views:StatisticsPage}"/>
+    </FlyoutItem>
 </Shell>

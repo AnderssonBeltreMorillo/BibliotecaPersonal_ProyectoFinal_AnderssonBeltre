@@ -1,10 +1,14 @@
-﻿namespace ProyectoFinal_BibliotecaPersonal_AnderssonBeltre
+﻿using ProyectoFinal_BibliotecaPersonal_AnderssonBeltre.Views;
+
+namespace ProyectoFinal_BibliotecaPersonal_AnderssonBeltre;
+
+public partial class AppShell : Shell
 {
-    public partial class AppShell : Shell
+    public AppShell()
     {
-        public AppShell()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+
+        Routing.RegisterRoute("bookdetail", typeof(BookDetailPage));
+        Routing.RegisterRoute("addbook", typeof(AddBookPage));
     }
 }
